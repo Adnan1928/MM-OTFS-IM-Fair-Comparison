@@ -75,7 +75,11 @@ $$P_{\rm g} \approx K\, Q\!\left(\sqrt{d_{\min}^2/(2N_0)}\right)$$
 | DM-OTFS-IM [8 8] | QPSK 0°, ×8; QPSK 45°, ×8 | 4 | 16 | 2.00 | 32 |
 | MM-OTFS-IM [4 6 6] | QPSK, E = 1.6, ×4; BPSK 0°, E = 0.8, ×6; BPSK 90°, E = 0.8, ×6 | 16 | 65536 | 3.20 | 319 |
 
-QPSK points lie at 45° + k·90°. The MM codebook at 2.25 bit/DDRB has the largest d_min but also the most nearest neighbours, so its advantage appears at high SNR. Its detector searches 65,536 patterns (about L·n additions per group) and needs a stored pattern table, against 16 patterns for DM.
+QPSK points lie at 45° + k·90°. The MM codebook at 2.25 bit/DDRB has the largest d_min but also ten times more nearest neighbours than DM. Its detector searches 65,536 patterns (about L·n additions per group) and needs a stored pattern table, against 16 patterns for DM.
+
+![SE versus group size](figures/se.png)
+
+![Minimum distance and nearest neighbours](figures/dmin_K.png)
 
 ## Simulation setup
 
@@ -92,7 +96,26 @@ QPSK points lie at 45° + k·90°. The MM codebook at 2.25 bit/DDRB has the larg
 
 ## BER results
 
-*To be added after the final run.*
+![BER at the fair points](figures/ber.png)
+
+E_b/N_0 needed for a given BER (log-linear interpolation; points with fewer than 20 bit errors are not used):
+
+| SE | Scheme | d_min² | K | BER 10⁻³ | BER 10⁻⁴ |
+|---|---|:-:|:-:|:-:|:-:|
+| 1.8125 | OTFS, power-allocated | 2.21 | 29 | **13.5 dB** | 16.8 dB |
+| 1.8125 | DM-OTFS-IM [8 8] | 4.00 | 234 | 14.0 dB | 16.8 dB |
+| 1.8125 | MM-OTFS-IM [6 5 5] | 4.00 | 53 | 13.6 dB | **15.9 dB** |
+| 2.25 | OTFS, power-allocated | 1.33 | 34 | 16.2 dB | > 20 dB |
+| 2.25 | DM-OTFS-IM [8 8] | 2.00 | 32 | **14.1 dB** | **16.9 dB** |
+| 2.25 | MM-OTFS-IM [4 6 6] | 3.20 | 319 | 15.1 dB | 17.3 dB |
+
+**SE = 1.8125 bit/DDRB.** OTFS has the lowest BER below about 12 dB, because an index error flips several index bits. At 10⁻³ the three schemes are within 0.5 dB. At 10⁻⁴, MM-OTFS-IM needs about 0.9 dB less than OTFS and DM-OTFS-IM: it has the same d_min as DM but 4.4 times fewer nearest neighbours, and a larger d_min than OTFS.
+
+**SE = 2.25 bit/DDRB.** DM-OTFS-IM is best. MM-OTFS-IM is about 1 dB behind at 10⁻³ and 0.5 dB behind at 10⁻⁴: its larger d_min (3.2 against 2.0) does not yet compensate for its ten times larger K in the simulated range. Both IM schemes clearly outperform power-allocated OTFS at high SNR.
+
+**Summary.** With distance-based pattern selection, MM-OTFS-IM matches or beats the best OTFS and DM designs at 1.8125 bit/DDRB, but at 2.25 bit/DDRB a well-designed DM-OTFS-IM remains better. Equal SE alone does not decide the comparison: the minimum distance including index errors and the number of nearest neighbours do.
+
+Run: TDL-C, 500 km/h, 100 to 4000 frames per SNR (at least 200 bit errors per scheme where possible).
 
 ## How to run
 
